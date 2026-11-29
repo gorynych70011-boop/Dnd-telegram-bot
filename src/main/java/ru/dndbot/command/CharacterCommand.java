@@ -1,11 +1,24 @@
 package ru.dndbot.command;
 
 import ru.dndbot.core.Character;
+import ru.dndbot.core.JsonPlayerRepository;
 import ru.dndbot.core.Player;
+import ru.dndbot.core.PlayerRepository;
 
 import java.io.IOException;
+import java.nio.file.Path;
 
 public class CharacterCommand implements Command {
+    private final PlayerRepository players;
+
+    public CharacterCommand() {
+        this(new JsonPlayerRepository(Path.of("players")));
+    }
+
+    public CharacterCommand(PlayerRepository players) {
+        this.players = players;
+    }
+
     @Override
     public String name() {
         return "character";
@@ -19,7 +32,8 @@ public class CharacterCommand implements Command {
     @Override
     public String usage() {
         return "Создание персонажа\n" +
-                "`/character <Имя> <Фамилия> <Раса> <Класс> <Роль> <STR> <DEX> <CON> <INT> <WIS> <CHA>`\n\n" +
+                "`/character <Имя> <Фамилия> <Раса> <Класс> <Роль> <STR> <DEX> <CON> <INT> <WIS> <CHA> [<HP> <ARMOR>]`\n" +
+                "HP и ARMOR можно не указывать: тогда HP будет 100.\n\n" +
                 "Доступные расы: Human, Elf, Dwarf\n" +
                 "Доступные классы: Fighter, Barbarian, Sorcerer\n\n" +
                 "Пример:\n" +
@@ -58,12 +72,16 @@ public class CharacterCommand implements Command {
                 c = new Character("E", "F", "Sorcerer", "XZ", "WASD", 10, 10, 10, 10, 10, 10);
             }
 
-            Player.save(new Player(telegramId, c));
+            players.save(new Player(telegramId, c));
             System.out.println(">>> Сохранен готовый персонаж для ID: " + telegramId);
             return "Выбран персонаж: " + c.toString();
         }
 
         // Если введены кастомные характеристики
+        if (parts.length != 11 && parts.length != 13) {
+            return "Ошибка: вы ввели слишком мало или слишком много параметров (нужно 11 или 13). " +
+                    "Проверьте пример в /character.";
+        }
         try {
             String name = parts[0];
             String surname = parts[1];
@@ -78,11 +96,20 @@ public class CharacterCommand implements Command {
             int wis  = parseInt(parts[9],  "WIS");
             int cha  = parseInt(parts[10], "CHA");
 
-            Character character = new Character(name, surname, race, charClass, role,
-                    str, dex, con, intl, wis, cha);
+            // порядок как в конструкторе Character: имя, фамилия, КЛАСС, РАСА, роль
+            Character character;
+            if (parts.length == 13) {
+                int hp = parseInt(parts[11], "HP");
+                int armor = parseInt(parts[12], "ARMOR");
+                character = new Character(name, surname, charClass, race, role,
+                        str, dex, con, intl, wis, cha, hp, armor);
+            } else {
+                character = new Character(name, surname, charClass, race, role,
+                        str, dex, con, intl, wis, cha);
+            }
 
             // ВОТ ГЛАВНАЯ СТРОКА СОХРАНЕНИЯ:
-            Player.save(new Player(telegramId, character));
+            players.save(new Player(telegramId, character));
 
             System.out.println(">>> Кастомный персонаж успешно сохранен для ID: " + telegramId);
 

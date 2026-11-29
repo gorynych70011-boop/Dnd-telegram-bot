@@ -4,10 +4,17 @@ import io.github.cdimascio.dotenv.Dotenv;
 import org.telegram.telegrambots.longpolling.TelegramBotsLongPollingApplication;
 import ru.dndbot.command.*;
 import ru.dndbot.core.BotLogic;
+import ru.dndbot.core.Fight;
+import ru.dndbot.core.JsonPlayerRepository;
+import ru.dndbot.game.Campaign;
+import ru.dndbot.game.CampaignLoader;
+import ru.dndbot.game.GameEngine;
+import ru.dndbot.game.RandomDice;
 import ru.dndbot.telegram.TelegramBot;
 
 import java.net.Authenticator;
 import java.net.PasswordAuthentication;
+import java.nio.file.Path;
 
 public class Main {
     public static void main(String[] args) throws Exception {
@@ -25,9 +32,33 @@ public class Main {
         CommandRegistry registry = new CommandRegistry();
         registry.register(new AuthorCommand());
         registry.register(new AboutCommand());
-        registry.register(new CharacterCommand());
         registry.register(new RollCommand());
         registry.register(new CheckCommand());
+
+        // Задача 3: кампания из файла, игроки в players/, случайный кубик
+        JsonPlayerRepository playerRepository = new JsonPlayerRepository(Path.of("players"));
+        Campaign tutorial = CampaignLoader.fromResource("/campaigns/tutorial.json");
+        RandomDice dice = new RandomDice();
+        Fight fight = new Fight(playerRepository, dice);
+        GameEngine game = new GameEngine(tutorial, playerRepository, dice, fight);
+        registry.register(new PlayCommand(game));
+        registry.register(new GoCommand(game));
+        registry.register(new RestartCommand(game));
+        registry.register(new StatsCommand(playerRepository));
+        registry.register(new StatusCommand(playerRepository));
+        registry.register(new CharacterCommand(playerRepository));
+
+        // Бои, инвентарь и экипировка: тот же репозиторий, кубик и Fight, что и у кампании
+        registry.register(new BattleCommand(fight));
+        registry.register(new ActionCommand(fight));
+        registry.register(new RestCommand(playerRepository, fight));
+        registry.register(new ProfileCommand(playerRepository));
+        registry.register(new LevelCommand(playerRepository));
+        registry.register(new InventoryCommand(playerRepository));
+        registry.register(new EquipmentCommand(playerRepository));
+        registry.register(new EquipCommand(playerRepository));
+        registry.register(new DropCommand(playerRepository));
+
         registry.register(new HelpCommand(registry));
 
         BotLogic logic = new BotLogic(registry);

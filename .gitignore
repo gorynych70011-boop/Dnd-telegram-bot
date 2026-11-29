@@ -29,3 +29,6 @@ config.properties
 application-local.properties
 *.key
 *.pem
+
+# --- Сохранения игроков (личные данные, создаются при игре) ---
+players/

@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dice & Destiny — Связь кода GitHub и Задачи 3</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1, h2, h3 { color: #2c3e50; }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        .section {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .file-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .file-card {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .file-card.new {
+            border-left-color: #28a745;
+            background: #f0fff4;
+        }
+        .file-card.existing {
+            border-left-color: #6c757d;
+            background: #f8f9fa;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+        .badge-new { background: #28a745; color: white; }
+        .badge-existing { background: #6c757d; color: white; }
+        .badge-modified { background: #fd7e14; color: white; }
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+        .mermaid {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #667eea;
+            color: white;
+        }
+        tr:hover { background: #f5f5f5; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎲 Dice & Destiny</h1>
+        <p>Связь кода из GitHub с кодом Задачи 3 (Кампания и сцены)</p>
+    </div>
+
+    <div class="section">
+        <h2>📋 Общая архитектура проекта</h2>
+        <div class="mermaid">
+graph TB
+    subgraph "Задача 1: Каркас бота"
+        TG[Telegram API]
+        TB[TelegramBot]
+        BL[BotLogic]
+        CR[CommandRegistry]
+        CMD[Command интерфейс]
+    end
+
+    subgraph "Задача 2: Персонаж и броски"
+        PL[Player]
+        CH[Character]
+        PR[PlayerRepository]
+        JP[JsonPlayerRepository]
+        DI[Dice интерфейс]
+        RD[RandomDice]
+        CR2[CheckResult]
+        ST[Stat enum]
+    end
+
+    subgraph "Задача 3: Кампания и сцены (НОВОЕ)"
+        CA[Campaign]
+        SC[Scene]
+        CH2[Choice]
+        SK[SkillCheck]
+        GE[GameEngine]
+        CL[CampaignLoader]
+        PG[Progress]
+        PC[PlayCommand]
+        GC[GoCommand]
+        RC[RestartCommand]
+        TU[tutorial.json]
+    end
+
+    TB --> BL
+    BL --> CR
+    CR --> CMD
+    CMD --> GE
+
+    GE --> CA
+    GE --> PR
+    GE --> DI
+    GE --> PL
+
+    CA --> SC
+    SC --> CH2
+    CH2 --> SK
+
+    CL --> CA
+
+    PL --> CH
+    PL --> PG
+    PR --> JP
+    JP --> PL
+
+    PC --> GE
+    GC --> GE
+    RC --> GE
+
+    TU -.-> CL
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>📁 Файлы проекта: что новое, что изменилось</h2>
+        <div class="file-list">
+            <div class="file-card existing">
+                <strong>Main.java</strong> <span class="badge badge-modified">Изменён</span>
+                <p>Добавлена загрузка кампании и регистрация команд <code>/play</code>, <code>/go</code>, <code>/restart</code></p>
+            </div>
+            <div class="file-card new">
+                <strong>Campaign.java</strong> <span class="badge badge-new">Новый</span>
+                <p>Корневой класс кампании: коллекция сцен, валидация связей</p>
+            </div>
+            <div class="file-card new">
+                <strong>Scene.java</strong> <span class="badge badge-new">Новый</span>
+                <p>Сцена: текст + варианты выбора. Фильтрация по флагам</p>
+            </div>
+            <div class="file-card new">
+                <strong>Choice.java</strong> <span class="badge badge-new">Новый</span>
+                <p>Вариант действия: переход или проверка. Условия видимости через флаги</p>
+            </div>
+            <div class="file-card new">
+                <strong>SkillCheck.java</strong> <span class="badge badge-new">Новый</span>
+                <p>Проверка характеристики: stat + сложность + ветки success/failure</p>
+            </div>
+            <div class="file-card new">
+                <strong>GameEngine.java</strong> <span class="badge badge-new">Новый</span>
+                <p>Ядро игры: <code>play()</code>, <code>choose()</code>, <code>restart()</code>. Независим от Telegram</p>
+            </div>
+            <div class="file-card new">
+                <strong>CampaignLoader.java</strong> <span class="badge badge-new">Новый</span>
+                <p>Загрузка кампании из JSON + валидация при старте</p>
+            </div>
+            <div class="file-card new">
+                <strong>Progress.java</strong> <span class="badge badge-new">Новый</span>
+                <p>Состояние прохождения: текущая сцена + набор флагов. Сохраняется в JSON</p>
+            </div>
+            <div class="file-card existing">
+                <strong>CheckResult.java</strong> <span class="badge badge-existing">Без изменений</span>
+                <p>Используется GameEngine для расчёта проверок (из Задачи 2)</p>
+            </div>
+            <div class="file-card existing">
+                <strong>Dice.java / RandomDice.java</strong> <span class="badge badge-existing">Без изменений</span>
+                <p>Интерфейс и реализация бросков (из Задачи 2)</p>
+            </div>
+            <div class="file-card existing">
+                <strong>Player.java / PlayerRepository</strong> <span class="badge badge-modified">Расширен</span>
+                <p>Добавлено поле <code>Progress progress</code> для сохранения состояния кампании</p>
+            </div>
+            <div class="file-card new">
+                <strong>PlayCommand / GoCommand / RestartCommand</strong> <span class="badge badge-new">Новые</span>
+                <p>Telegram-команды, обёртки над GameEngine</p>
+            </div>
+            <div class="file-card new">
+                <strong>tutorial.json</strong> <span class="badge badge-new">Новый</span>
+                <p>Обучающая кампания «Мельница у Чёрного ручья»</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>🔌 Точки интеграции с существующим кодом</h2>
+        <table>
+            <tr>
+                <th>Новый компонент</th>
+                <th>Зависит от (GitHub)</th>
+                <th>Как связаны</th>
+            </tr>
+            <tr>
+                <td><code>GameEngine</code></td>
+                <td><code>PlayerRepository</code>, <code>Dice</code>, <code>Player</code></td>
+                <td>Принимает в конструкторе — Dependency Injection</td>
+            </tr>
+            <tr>
+                <td><code>GameEngine.play()</code></td>
+                <td><code>Player.character</code></td>
+                <td>Проверяет, создан ли персонаж (Задача 2)</td>
+            </tr>
+            <tr>
+                <td><code>GameEngine.choose()</code></td>
+                <td><code>CheckResult</code>, <code>Stat</code></td>
+                <td>Использует для проверок характеристик (Задача 2)</td>
+            </tr>
+            <tr>
+                <td><code>Progress</code></td>
+                <td><code>Player</code></td>
+                <td>Добавлено поле <code>Player.progress</code></td>
+            </tr>
+            <tr>
+                <td><code>JsonPlayerRepository</code></td>
+                <td><code>Player.save()</code></td>
+                <td>Сохраняет прогресс вместе с персонажем</td>
+            </tr>
+            <tr>
+                <td><code>Main</code></td>
+                <td><code>CommandRegistry</code>, <code>BotLogic</code></td>
+                <td>Регистрирует новые команды в существующем реестре</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>🔄 Поток данных при прохождении кампании</h2>
+        <div class="mermaid">
+sequenceDiagram
+    participant User as Игрок
+    participant TG as TelegramBot
+    participant BL as BotLogic
+    participant PC as PlayCommand
+    participant GE as GameEngine
+    participant PR as PlayerRepository
+    participant CA as Campaign
+    participant DI as Dice
+
+    User->>TG: /play
+    TG->>BL: handleUpdate()
+    BL->>PC: execute()
+    PC->>GE: play(userId)
+    GE->>PR: find(userId)
+    PR-->>GE: Player (с персонажем)
+    GE->>CA: scene(start)
+    CA-->>GE: Scene
+    GE->>PR: save(player)
+    PC-->>BL: текст сцены + варианты
+    BL-->>TG: ответ
+    TG-->>User: «Таверна «Пьяный гоблин»...»
+
+    User->>TG: /go 2
+    TG->>BL: handleUpdate()
+    BL->>GC: GoCommand
+    GC->>GE: choose(userId, 2)
+    GE->>CA: scene(current)
+    GE->>DI: d20()
+    DI-->>GE: 15
+    GE->>GE: CheckResult
+    GE->>CA: scene(success)
+    GE->>PR: save(player)
+    GC-->>BL: результат + новая сцена
+    BL-->>TG: ответ
+    TG-->>User: «Успех! Вы различаете шёпот...»
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>🏗️ Слои архитектуры</h2>
+        <div class="mermaid">
+graph LR
+    subgraph "Presentation Layer"
+        T[TelegramBot]
+        C[Commands]
+    end
+
+    subgraph "Application Layer"
+        B[BotLogic]
+        G[GameEngine]
+    end
+
+    subgraph "Domain Layer"
+        P[Player]
+        CH[Character]
+        CA[Campaign]
+        SC[Scene]
+        CH2[Choice]
+        PG[Progress]
+    end
+
+    subgraph "Infrastructure Layer"
+        R[PlayerRepository]
+        J[JsonPlayerRepository]
+        D[Dice]
+        L[CampaignLoader]
+    end
+
+    T --> B
+    C --> G
+    B --> C
+    G --> P
+    G --> CH
+    G --> CA
+    G --> D
+    G --> R
+    CA --> SC
+    SC --> CH2
+    P --> PG
+    R --> J
+    L --> CA
+        </div>
+        <p><em>GameEngine находится в Application Layer и не зависит от Telegram — это позволит добавить другие платформы позже.</em></p>
+    </div>
+
+    <div class="section">
+        <h2>🧪 Тесты Задачи 3</h2>
+        <table>
+            <tr>
+                <th>Тест</th>
+                <th>Что проверяет</th>
+                <th>Связь с GitHub-кодом</th>
+            </tr>
+            <tr>
+                <td><code>CampaignLoaderTest</code></td>
+                <td>Загрузка JSON, валидация связей, ошибки</td>
+                <td>Использует tutorial.json из ресурсов</td>
+            </tr>
+            <tr>
+                <td><code>GameEngineTest</code></td>
+                <td>Прохождение кампании, проверки, флаги, концовки</td>
+                <td>Использует InMemoryPlayers (stub для PlayerRepository), FixedDice (stub для Dice), Character из Задачи 2</td>
+            </tr>
+            <tr>
+                <td><code>CheckResultTest</code></td>
+                <td>Модификаторы, криты, успех/провал</td>
+                <td>Переиспользуется из Задачи 2 без изменений</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <h2>💡 Ключевые принципы, сохранённые из GitHub</h2>
+        <ul>
+            <li><strong>Разделение платформы и логики:</strong> GameEngine ничего не знает про Telegram. Если добавить Discord — нужен только новый Bot и Commands.</li>
+            <li><strong>Хранение контента отдельно от кода:</strong> Кампания в JSON, а не в Java-классах. Новые кампании = новые файлы.</li>
+            <li><strong>Dependency Injection:</strong> GameEngine получает Campaign, PlayerRepository и Dice извне (в Main).</li>
+            <li><strong>Персистентность через PlayerRepository:</strong> Прогресс сохраняется автоматически при каждом выборе, переиспользуется JsonPlayerRepository из Задачи 2.</li>
+        </ul>
+    </div>
+
+    <script>
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+    </script>
+</body>
+</html>
