@@ -6,7 +6,7 @@ public class Check{
     }
     public static boolean checkStat(int statValue, int difficulty){
         int dice = roll();
-        int modifier = Math.floorDiv(statValue, 2);
+        int modifier = ru.dndbot.game.CheckResult.modifierOf(statValue);
         return dice + modifier >= difficulty;
     }
 }

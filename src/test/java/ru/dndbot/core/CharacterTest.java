@@ -49,7 +49,7 @@ class CharacterTest {
     }
     @Test
     void characterCommandCreatesPresentCharacter() throws IOException{
-        CharacterCommand cc = new CharacterCommand();
+        CharacterCommand cc = new CharacterCommand(new JsonPlayerRepository(tempDir));
         String result = cc.execute("1", 0);
 
         assertTrue(result.contains("Выбран персонаж:"));
