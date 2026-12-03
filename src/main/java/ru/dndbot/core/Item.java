@@ -77,7 +77,6 @@ public class Item {
         if(usableInBattle && !equippable){
             sb.append(" [можно в бою]");
         }
-
         return sb.toString();
     }
 }

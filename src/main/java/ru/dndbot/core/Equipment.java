@@ -71,6 +71,31 @@ public class Equipment {
         return item;
     }
 
+    public Item getItem(EquipmentSlot slot){
+        if(slot == null) return null;
+        return slots.get(slot);
+    }
+
+    public int getTotalArmor(){
+        int total = 0;
+        for(Item item : slots.values()){
+            if (item != null){
+                total += item.getBonusArmor();
+            }
+        }
+        return total;
+    }
+
+    public int getTotalAttack() {
+        int total = 0;
+        for (Item item : slots.values()) {
+            if (item != null) {
+                total += item.getBonusStr();
+            }
+        }
+        return total;
+    }
+
     public Map<EquipmentSlot, Item> getAllEquipped(){
         return slots;
     }
