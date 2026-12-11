@@ -1,0 +1,26 @@
+            name: Deploy to VPS
+
+on:
+  push:
+    branches:
+      - battleEngine
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            cd /var/www/my-project      # путь к проекту на сервере
+            git pull origin battleEngine        # тянем последние изменения
+            mvn clean package -Dmaven.test.skip=true
+            systemctl restart dndbot
